@@ -6,6 +6,9 @@
 <title>Samuel Di Liberto — Work</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Figtree:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   /* ============================================================
@@ -23,6 +26,8 @@
     /* gradient (header bars + wires) — #BBE8F9 → #C0FFB3 */
     --bar-gradient: linear-gradient(90deg, #BBE8F9, #C0FFB3);
     --radius: 0px;                             /* sharp square edges throughout */
+    --header-h: clamp(60px, 5vw, 84px);        /* header grows with the text */
+    --gap: clamp(10px, 1.1vw, 18px);           /* gutter between thumbnails + page edge */
     --node-size: 160px;
     --node-pad: 5px;                           /* gutter inside each neuron */
     --font: "Helvetica Neue", Helvetica, Arial, sans-serif;       /* headings / site */
@@ -64,7 +69,7 @@
   }
 
   /* ============================================================
-     HEADER — swiss rules between items
+     HEADER — original swiss rules between items (all pages)
      ============================================================ */
   header {
     position: fixed;
@@ -104,6 +109,23 @@
   }
   header a:hover { background: rgba(0,0,0,0.045); }
   header a.active { background: rgba(0,0,0,0.06); }
+
+  /* ONE header everywhere — plain text, grouped left (no gradient bars) */
+  header {
+    height: var(--header-h);
+    align-items: flex-start;              /* text sits near the top, not centred */
+    padding: clamp(14px, 1.15vw, 20px) var(--gap) 0;
+    gap: clamp(16px, 1.6vw, 28px);
+  }
+  header .rule { display: none; }
+  header a, header span.name { font-size: clamp(15px, 1.25vw, 21px); }
+  header a {
+    padding: 0; border-radius: 0; background: none;
+    opacity: 0.55; transition: opacity .2s;
+  }
+  header a:hover, header a.active { opacity: 1; background: none; }
+  /* on project pages the left edge lines up with the page copy (40px) */
+  body.page-open header { padding: clamp(14px, 1.15vw, 20px) 40px 0; }
 
   /* ============================================================
      NETWORK STAGE
@@ -282,8 +304,67 @@
     overflow-y: auto;
   }
   #overlay.show { display: block; }
-  /* home network is hidden while a page is open — feels like navigation */
-  body.page-open #stage, body.page-open #detail { display: none; }
+  /* home feed is hidden while a page is open — feels like navigation */
+  body.page-open #home, body.page-open #stage, body.page-open #detail { display: none; }
+
+  /* ============================================================
+     HOME — editorial image feed (Modem-style mosaic)
+     ============================================================ */
+  #home {
+    position: absolute;
+    inset: var(--header-h) 0 0 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 var(--gap) 12vh;    /* sides = same edge as the header text */
+  }
+  /* every row shares one 8-column grid: full-width images span all 8,
+     pairs split 5 + 3 (big image + smaller one). Tops align, heights differ. */
+  .h-row {
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    column-gap: var(--gap);
+    align-items: start;
+    margin-bottom: var(--gap);    /* same as the column gap — even rhythm */
+  }
+  .h-tile {
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    background: #ececec;
+  }
+  .h-tile.dark { background: #1f2b2e; }  /* fills transparent-corner thumbs (Xsolla) */
+  .h-tile img, .h-tile .grad {
+    display: block;
+    width: 100%;
+    height: auto;               /* natural aspect ratio — heights vary per image */
+    transition: opacity .35s ease;
+  }
+  .h-tile .grad { aspect-ratio: 3 / 2; }
+  .h-tile.fit img { height: 100%; object-fit: cover; }   /* tiles given a crop ratio */
+  /* hover: project title centred over the image in a serif */
+  .h-title {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8%;
+    text-align: center;
+    font-family: "Newsreader", Georgia, "Times New Roman", serif;
+    font-weight: 300;
+    font-size: clamp(20px, 2vw, 36px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    color: #fff;
+    background: rgba(15, 15, 15, 0.28);   /* soft veil so white text reads on any image */
+    opacity: 0;
+    transition: opacity .35s ease;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .h-tile:hover .h-title { opacity: 1; }
+  }
+  .h-cap { display: none; }     /* images only, no labels */
   #overlay .inner {
     font-family: var(--font-page);
     /* flush-left like the home page — no centring */
@@ -468,6 +549,27 @@
   #overlay .media-grid .media .grad { height: 340px; }
   /* staggered pair (random.studio-style) —
      first image large at top-left, second smaller and lower right */
+  /* media + caption row: small caption sits beside the media, bottom-aligned */
+  #overlay .cap-media {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 28px;
+    align-items: end;
+    margin: 0 0 var(--page-gap);
+  }
+  #overlay .cap-media .m-caption {
+    grid-column: 4 / 8;
+    font-size: 16px;
+    line-height: 1.45;
+    letter-spacing: 0;
+    color: var(--ink-soft);
+    max-width: 34ch;
+    justify-self: end;
+    margin: 0;
+  }
+  #overlay .cap-media .media { grid-column: 8 / 13; margin: 0; }
+  #overlay .cap-media .media img,
+  #overlay .cap-media .media video { width: 100%; height: auto; }
   #overlay .media-duo {
     display: grid;
     grid-template-columns: repeat(12, 1fr);
@@ -488,6 +590,8 @@
     grid-column: 1 / 7;
     margin-left: -40px;            /* touches the left edge */
   }
+  /* inset: optional — big item stays inside the page margin */
+  #overlay .media-duo.inset .media:nth-child(1) { margin-left: 0; margin-right: 0; }
   #overlay .media-duo .media:nth-child(2) {
     grid-column: 7 / 12;
     margin-top: 14vh;
@@ -559,8 +663,14 @@
   @media (max-width: 820px) {
     #stage, #detail { display: none; }
     header { padding: 0 16px; gap: 10px; }
-    header a, header span.name { font-size: 12px; }
-    header a { padding: 5px 9px; }
+    header a, header span.name { font-size: 15px; }
+    header, body.page-open header { padding: 14px 16px 0; }
+
+    /* home feed stacks: every tile full-width, one per row */
+    #home { padding: 10px 16px 60px; }
+    .h-row { display: block; margin-bottom: 36px; }
+    .h-tile { width: 100% !important; margin: 0 0 36px; }
+    .h-tile:last-child { margin-bottom: 0; }
 
     #mobile-home {
       display: block;
@@ -601,6 +711,8 @@
       max-height: none;
     }
     #overlay .media-duo { display: block; }
+    #overlay .cap-media { display: flex; flex-direction: column-reverse; gap: 12px; }
+    #overlay .cap-media .m-caption { justify-self: auto; max-width: none; }
     #overlay .media-duo .media:nth-child(1),
     #overlay .media-duo .media:nth-child(2),
     #overlay .media-duo.flip .media:nth-child(1),
@@ -637,27 +749,8 @@
   <div class="rule short"></div>
 </header>
 
-<div id="stage">
-  <svg id="wires">
-    <defs>
-      <!-- same sweep as the nav bars, stretched across the stage -->
-      <linearGradient id="wireGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1400" y2="0">
-        <stop offset="0%"   stop-color="#BBE8F9"/>
-        <stop offset="100%" stop-color="#C0FFB3"/>
-      </linearGradient>
-    </defs>
-  </svg>
-</div>
-
-<!-- mobile home: stacked project index (replaces the network) -->
-<div id="mobile-home"></div>
-
-<!-- hover detail card -->
-<div id="detail">
-  <div class="head"><span class="t"></span><span class="n"></span></div>
-  <div class="img"></div>
-  <div class="desc"></div>
-</div>
+<!-- home: editorial image feed — each tile opens a project -->
+<div id="home"></div>
 
 <!-- project page (also reused for About) — navigate back via "Work" -->
 <div id="overlay">
@@ -752,11 +845,11 @@ const LAYERS = [
           "thumbprint" — our tonality can help uncover different internal
           states, which are represented in a digital neural network.</p>` },
         { type: "duo", srcs: [
-          "images/perm/Artboard-1.jpg",
-          "images/perm/Artboard-2.jpg",
+          "images/perm/Artboard-1-web.jpg",
+          "images/perm/Artboard-2-web.jpg",
         ] },
         { type: "duo", flip: true, srcs: [
-          "images/perm/Artboard-3.jpg",
+          "images/perm/Artboard-3-web.jpg",
           "images/perm/Artboard-4.jpg",
         ] },
         { type: "text", html: `<p>Photos: user testing at exhibition
@@ -802,7 +895,7 @@ const LAYERS = [
   [
     { title: "Taste is our scarcest asset", num: "03", year: "2025", client: "FIELD.IO",
       clientColor: "#a05c30",
-      image: "images/taste/fieldteam_10566_82636_httpss.mj.run1Is46tSrmyI_Close-up_art-dir_d7eeedf3-0778-4b27-9f7b-16a89df59791.jpg",
+      image: "images/taste/fieldteam_10566_82636_httpss.mj.run1Is46tSrmyI_Close-up_art-dir_d7eeedf3-0778-4b27-9f7b-16a89df59791-web.jpg",
       gradient: "linear-gradient(150deg,#eecfd8,#e0c2e4 60%,#d0bcea)",
       description: "Visuals for FIELD's essay on discernment in the age of machine-generated content — finding the diamond in the dirt.",
       body: `<p>Taste Is Now Our Scarcest Asset explores how, in an age of limitless
@@ -825,19 +918,19 @@ const LAYERS = [
           human value is no longer production but discernment. Taste becomes
           a form of intelligence — the ability to curate, refine, and give
           coherence to what we create.</p>` },
-        { type: "media", src: "images/taste/fieldteam_10566_82636_httpss.mj.run1Is46tSrmyI_Close-up_art-dir_d7eeedf3-0778-4b27-9f7b-16a89df59791.jpg" },
+        { type: "media", src: "images/taste/fieldteam_10566_82636_httpss.mj.run1Is46tSrmyI_Close-up_art-dir_d7eeedf3-0778-4b27-9f7b-16a89df59791-web.jpg" },
         { type: "duo", srcs: [
-          "images/taste/Artboard 1.jpg",
-          "images/taste/Artboard 4.jpg",
+          "images/taste/Artboard 1-web.jpg",
+          "images/taste/Artboard 4-web.jpg",
         ] },
         { type: "duo", flip: true, srcs: [
-          "images/taste/enhanced_CI_006_Taste_image_03.jpg",
-          "images/taste/enhanced_CI_006_Taste_image_01.jpg",
+          "images/taste/enhanced_CI_006_Taste_image_03-web.jpg",
+          "images/taste/enhanced_CI_006_Taste_image_01-web.jpg",
         ] },
         { type: "grid", cols: 3, srcs: [
-          "images/taste/close-up_ultra-high-resolution_animation_of_a_hyper-detailed_rock_formation_with_a_rugged_porous_su_2apsklkq8d6tbdl0kzaw_1 copy.mp4",
-          "images/taste/close-up_ultra-high-resolution_animation_of_a_hyper-detailed_rock_formation_with_porous_tactile_edg_fhff10vdr2omv8oeeni6_1 copy.mp4",
-          "images/taste/close-up_ultra-high-resolution_animation_of_a_hyper-detailed_rock_formation_with_porous_tactile_edg_kxi1t9ebbn1andaac1ea_1.mp4",
+          "images/taste/close-up_ultra-high-resolution_animation_of_a_hyper-detailed_rock_formation_with_a_rugged_porous_su_2apsklkq8d6tbdl0kzaw_1 copy-web.mp4",
+          "images/taste/close-up_ultra-high-resolution_animation_of_a_hyper-detailed_rock_formation_with_porous_tactile_edg_fhff10vdr2omv8oeeni6_1 copy-web.mp4",
+          "images/taste/close-up_ultra-high-resolution_animation_of_a_hyper-detailed_rock_formation_with_porous_tactile_edg_kxi1t9ebbn1andaac1ea_1-web.mp4",
         ] },
         { type: "text", html: `<p>For this project, I created the
           accompanying visuals, using the metaphor of finding a diamond in
@@ -848,7 +941,7 @@ const LAYERS = [
           selection, and the pursuit of distinction amidst abundance.</p>` },
         { type: "media", align: "center", src: "images/taste/250915_NK_386_CI006_fractals_v06 (2).mp4" },
         { type: "duo", srcs: [
-          "images/taste/Artboard 2.jpg",
+          "images/taste/Artboard 2-web.jpg",
           "images/taste/e74513333640e143e7599395f2772ab8eeff73b19f649fc2863fd328a294e2dc.png",
         ] },
         { type: "grid", cols: 4, srcs: [
@@ -857,7 +950,7 @@ const LAYERS = [
           "images/taste/daebba75c78584e113ca8bcb4108f4ec17328b3066ee70af2aec0701a37cb037.png",
           "images/taste/e0d1ae6857f9b5d5ad654ec364759cb68e8417b1c17537e27f4c68f610901f05.png",
         ] },
-        { type: "media", src: "images/taste/fieldteam_10566_82636_httpss.mj.run1Is46tSrmyI_Close-up_art-dir_eea26fef-b7cd-42bc-a50b-27329790e00d.jpg" },
+        { type: "media", src: "images/taste/fieldteam_10566_82636_httpss.mj.run1Is46tSrmyI_Close-up_art-dir_eea26fef-b7cd-42bc-a50b-27329790e00d-web.jpg" },
         { type: "duo", flip: true, srcs: [
           "images/taste/fieldteam_10566_82636_httpss.mj.runVDKeWJBv3uM_Extreme_macro__210d20b7-5712-4e54-bf32-c2bce89dea1d_2.png",
           "images/taste/fieldteam_10566_82636_httpss.mj.runp5v3ALla9io_httpss.mj.runw_96a7be89-f90c-44cf-b21c-3afb0c0041cb_0.png",
@@ -876,7 +969,7 @@ const LAYERS = [
         "Role": "Visual Direction, 3D, Social Strategy" } },
     { title: "Spaces That Listen", num: "04", year: "2025", client: "FIELD.IO",
       clientColor: "#9db9ff",
-      image: "images/spaces/fieldteam_10566_82636_httpss.mj.runm8PiqS_fRko_showing_shimmeri_ac337acd-686f-4e01-a6b1-1b293ce77bea.png",
+      image: "images/spaces/fieldteam_10566_82636_httpss.mj.runm8PiqS_fRko_showing_shimmeri_ac337acd-686f-4e01-a6b1-1b293ce77bea-web.jpg",
       tone: "light",
       heroCrop: true,   // square hero crops to a banner on this page
       gradient: "linear-gradient(150deg,#f8d6bd,#f2c3c6 55%,#e8bedd)",
@@ -906,10 +999,10 @@ const LAYERS = [
           time. Understanding and shaping the spaces we inhabit is vital to
           developing a more functional and responsive society, one that
           enhances both everyday life and retail experiences.</p>` },
-        { type: "media", src: "images/spaces/fieldteam_10566_82636_httpss.mj.runm8PiqS_fRko_showing_shimmeri_ac337acd-686f-4e01-a6b1-1b293ce77bea.png" },
+        { type: "media", src: "images/spaces/fieldteam_10566_82636_httpss.mj.runm8PiqS_fRko_showing_shimmeri_ac337acd-686f-4e01-a6b1-1b293ce77bea-web.jpg" },
         { type: "grid", cols: 2, srcs: [
           "images/spaces/spaces-that-speak.png",
-          "images/spaces/fieldteam_10566_82636_httpss.mj.runm8PiqS_fRko_showing_shimmeri_d600d8b6-7801-4000-ba19-9c9cd0a71cf1.jpg",
+          "images/spaces/fieldteam_10566_82636_httpss.mj.runm8PiqS_fRko_showing_shimmeri_d600d8b6-7801-4000-ba19-9c9cd0a71cf1-web.jpg",
         ] },
         { type: "text", html: `<p>Visually, the narrative begins in a
           minimal, geometric white space — a neutral ground that suggests
@@ -921,22 +1014,22 @@ const LAYERS = [
           of human presence and energy within the space. Together, these
           visual elements communicate the idea of an environment that is
           alive, responsive, and constantly learning.</p>` },
-        { type: "media", align: "center", src: "images/spaces/CI_003_SDxNK_4x5_v11.mp4" },
+        { type: "media", align: "center", src: "images/spaces/CI_003_SDxNK_4x5_v11-web.mp4" },
         { type: "grid", cols: 4, srcs: [
-          "images/spaces/Artboard 12.jpg",
+          "images/spaces/Artboard 12-web.jpg",
           "images/spaces/fieldteam_10566_82636_httpss.mj.runB4FhkvE-a9s_httpss.mj.runJ_85d70d94-0427-43b8-98e5-fcc3493e9541_0.png",
-          "images/spaces/fieldteam_10566_82636_httpss.mj.runjEuFOYUL6AM_Minimalist_abstr_c7dc9fc7-a9b6-4b7a-90fb-46a5dede0fc0.jpg",
+          "images/spaces/fieldteam_10566_82636_httpss.mj.runjEuFOYUL6AM_Minimalist_abstr_c7dc9fc7-a9b6-4b7a-90fb-46a5dede0fc0-web.jpg",
           "images/spaces/fieldteam_10566_82636_showing_dense_white_smoke_billowing_low_1879f66f-6aa4-4800-a27a-831e23e1de6f_1.png",
           "images/spaces/fieldteam_10566_82636_showing_dense_white_smoke_billowing_low_9a3057c6-7641-4b85-8009-4ba613441d0d_0.png",
           "images/spaces/fieldteam_10566_82636_showing_dense_white_smoke_billowing_low_9a3057c6-7641-4b85-8009-4ba613441d0d_2.png",
           "images/spaces/fieldteam_10566_82636_showing_shimmering_vapor_billowing_low__6265a13f-d9ba-47e6-bc4a-084f6199632b_3.png",
-          "images/spaces/fieldteam_10566_82636_showing_shimmering_vapor_billowing_low_ac_1c06f3ef-152a-4107-9fb8-efbad278ea03.png",
+          "images/spaces/fieldteam_10566_82636_showing_shimmering_vapor_billowing_low_ac_1c06f3ef-152a-4107-9fb8-efbad278ea03-web.jpg",
           "images/spaces/fieldteam_10566_82636_showing_shimmering_vapor_billowing_low_ac_f755a0ab-7d27-4d26-8c38-5a254434c100.png",
-          "images/spaces/fieldteam_10566_82636_showing_shimmering_vapor_billowing_low_ac_f9a484f8-70d5-4276-9162-859a413fe367.jpg",
+          "images/spaces/fieldteam_10566_82636_showing_shimmering_vapor_billowing_low_ac_f9a484f8-70d5-4276-9162-859a413fe367-web.jpg",
         ] },
         { type: "duo", srcs: [
           "images/spaces/starting_with_the_previous_ethereal_haze_clip_as_the_seed-_same_minimal_futuristic_hallway_with_coo_6wgcyh2nn9st9okkybwi_1.mp4",
-          "images/spaces/tech_particles_streaming_upward_from_bottom_building_and_accumulating_in_empty_negative_space_digit_3s916c8xoqabwrzfbd5d_1.mp4",
+          "images/spaces/tech_particles_streaming_upward_from_bottom_building_and_accumulating_in_empty_negative_space_digit_3s916c8xoqabwrzfbd5d_1-web.mp4",
         ] },
         { type: "media", src: "images/spaces/camera_slowly_and_subtly_dolly-zooms_in_on_a_man_seated_with_head_resting_back_gazing_upward_as_if__512jew7looq917agtl7l_1.mp4" },
         { type: "media", side: "right", edge: true,
@@ -955,7 +1048,7 @@ const LAYERS = [
       credits: { "For": "FIELD.IO", "Year": "2025",
         "Role": "Visual Direction, 3D, Motion, Social" } },
     { title: "Lunara", num: "05", year: "2025",
-      image: "images/lunara/Artboard-1-full.jpg",
+      image: "images/lunara/Artboard-1-web.jpg",
       gradient: "linear-gradient(160deg,#e4d9f2,#cfc2ec 55%,#c0b8ee)",
       description: "Time as something to feel, not measure — an ambient companion of light and sound born from circadian research.",
       body: `<p>Lunara reimagines time as something to feel, not measure.</p>
@@ -978,7 +1071,7 @@ const LAYERS = [
           clock into a living companion, an ambient presence of light and
           sound that shifts with you. Patterns evolve, tones breathe,
           textures drift. Each a quiet signal of change and continuity.</p>` },
-        { type: "media", src: "images/lunara/Artboard-1-full.jpg" },
+        { type: "media", src: "images/lunara/Artboard-1-web.jpg" },
         { type: "text",  html: `<p>Instead of digits and deadlines, Lunara
           offers emotional time: an atmosphere for reflection and calm within
           the noise of daily life. In stillness, we rediscover presence; in
@@ -997,7 +1090,7 @@ const LAYERS = [
           visible, resonating with your rhythm. It mirrors your aura,
           translating time into a fluid, sensory dialogue between self and
           environment.</p>` },
-        { type: "media", src: "images/lunara/fieldteam_10566_82636_httpss.mj.runWzAHa52yzVc_close_up_contemp_f8b28781-4166-47f7-8edf-9c37165bf2f3.jpg" },
+        { type: "media", src: "images/lunara/fieldteam_10566_82636_httpss.mj.runWzAHa52yzVc_close_up_contemp_f8b28781-4166-47f7-8edf-9c37165bf2f3-web.jpg" },
         { type: "media", side: "right",
           src: "images/lunara/fieldteam_10566_82636_Full-body_view_of_a_single_elegant_fema_af0fc1e3-d410-44d4-8290-39f2498cfcdc_3.png" },
         { type: "text",  html: `<p>A reminder that time isn't controlled —
@@ -1022,12 +1115,12 @@ const LAYERS = [
           "images/lunara/Artboard-2.jpg",
           "images/lunara/Artboard-3.jpg",
         ] },
-        { type: "media", align: "center", src: "images/lunara/Comp-1_2.mp4" },
+        { type: "media", align: "center", src: "images/lunara/Comp-1_2-web.mp4" },
       ],
       credits: { "For": "Self-initiated", "Year": "2025",
         "Role": "Concept, 3D, Interaction Design" } },
     { title: "ON — Not Faster, Better", num: "06", year: "2025",
-      image: "images/on/product_shot.png",
+      image: "images/on/product_shot-web.jpg",
       gradient: "linear-gradient(150deg,#fae2ca,#f2c9b8 60%,#eec0c8)",
       description: "Reframing time as a medium, not a metric — conceived for ON's D&AD brief.",
       body: `<p>Not Faster — Better reframes time as a medium, not a metric.</p>
@@ -1043,7 +1136,7 @@ const LAYERS = [
           <p>In an era where speed is mistaken for success, we audit every
           second, optimize every gesture — yet in doing so, we erase the
           nuance.</p>` },
-        { type: "media", src: "images/on/D-AD-FINAL-FILM.mp4" },
+        { type: "media", src: "images/on/D-AD-FINAL-FILM-web.mp4" },
         { type: "text", html: `<p>This project, conceived for ON's D&AD
           brief, flips that logic. It doesn't race the clock. It listens to
           its rhythm. Through calibrated form, intentional pacing, and
@@ -1064,7 +1157,7 @@ const LAYERS = [
       credits: { "For": "ON — D&AD brief", "Year": "2025",
         "Role": "Concept, 3D, Motion" } },
     { title: "Every Which Way", num: "07", year: "2025",
-      image: "images/degree_show/Triangle-Space-Outside-4x3.jpg",
+      image: "images/degree_show/Triangle-Space-Outside-4x3-web.jpg",
       tone: "dark",
       gradient: "linear-gradient(150deg,#f0c8ce,#dcc0e6 55%,#cabcee)",
       description: "Branding for the BA Graphic Design Communication degree show at UAL Chelsea College of Arts.",
@@ -1080,13 +1173,13 @@ const LAYERS = [
           <p>Inspired by third-year students finding direction, both personal
           and literal, we created a clean brand and identity system adaptable
           to multiple use cases.</p>` },
-        { type: "media", src: "images/degree_show/Triangle-Space-Outside-4x3.jpg" },
+        { type: "media", src: "images/degree_show/Triangle-Space-Outside-4x3-web.jpg" },
         { type: "grid", cols: 2, srcs: [
-          "images/degree_show/Flag-4x3.jpg",
+          "images/degree_show/Flag-4x3-web.jpg",
           "images/degree_show/Showreel-Tag-4x3.png",
         ] },
         { type: "media", src: "images/degree_show/Branding-Deck-16x9.jpg" },
-        { type: "media", align: "center", src: "images/degree_show/Degree-Show-Announcement-Video-16x9.mp4" },
+        { type: "media", align: "center", src: "images/degree_show/Degree-Show-Announcement-Video-16x9-web.mp4" },
         { type: "grid", cols: 3, srcs: [
           "images/degree_show/Degree-Show-IG-Vid-4x3.jpg",
           "images/degree_show/IG-Auction-Video-Still-4x3.jpg",
@@ -1098,9 +1191,41 @@ const LAYERS = [
   ],
   // ---- OUTPUT LAYER (ongoing) ----
   [
+    { title: "Conscious Energy", num: "10", year: "Concept", client: "Concept",
+      image: "images/concious space/samdbs_serene_ethereal_geometric_minimal_interior_installatio_9e2aec29-f8ac-4109-8721-b68262528242_2.png",
+      tone: "dark",
+      gradient: "linear-gradient(135deg,#e9d8c0,#d9c2a2 55%,#c9ad88)",
+      description: "Redesigning spaces that serve us when operating solely off natural light.",
+      body: `<p>The light of the morning song, or the never ending caves from the
+        lingering eve, we don't think twice about it's authority over our
+        autonomy, so how can we redesign spaces that serve us when operating
+        solely off natural light?</p>`,
+      page: [
+        { type: "text", html: `<p>The light of the morning song, or the never
+          ending caves from the lingering eve, we don't think twice about it's
+          authority over our autonomy, so how can we redesign spaces that serve
+          us when operating solely off natural light?</p>` },
+        { type: "media", src: "images/concious space/samdbs_serene_ethereal_geometric_minimal_interior_installatio_9e2aec29-f8ac-4109-8721-b68262528242_2.png" },
+        { type: "text", html: `<p>Time is constant, the sun, forever
+          progressing. These temporal properties build their own adapting
+          structures through shadows and visibility and presents a new purpose
+          to the same space.</p>` },
+        { type: "text", html: `<p>This changes the dynamics and visibility of
+          the room, the space occupies a different form and thus we occupy a
+          different positional form within the space.</p>` },
+        { type: "media", side: "right", src: "images/concious space/ipad-chicago.jpg" },
+        { type: "media", side: "left", src: "images/concious space/chicago-web.mp4" },
+        { type: "media", side: "right", src: "images/concious space/sun-room-instruments-web.mp4" },
+        { type: "media", side: "left", src: "images/concious space/paris-module-web.mp4" },
+        { type: "text", html: `<p>Dynamic logo, active and stagnant states.
+          The logo visualises the movement of entities within the space,
+          almost like musical chairs, constantly returning to this circle, a
+          representation of the sun, forever rotating.</p>` },
+        { type: "media", side: "right", src: "images/concious space/dot-motion-loop.mp4" },
+      ] },
     { title: "3D", num: "09", year: "Ongoing",
-      image: "images/3d/prd/art-directed_studio_composition_of_a_sculptural_object_formed_from_smooth_reflective_aluminium-like_p601enseemwpejf9ubqo_1.png",
-      tone: "light",
+      image: "images/3d/landscape_car/car_land_2-web.jpg",
+      tone: "dark",
       gradient: "linear-gradient(135deg,#e3e8f1,#d3dcec 55%,#c4cfe6)",
       description: "A growing collection of 3D explorations — studies in form, material, light and motion.",
       body: `<p>A growing collection of 3D explorations — studies in form,
@@ -1109,11 +1234,11 @@ const LAYERS = [
         { type: "text", html: `<p>A growing collection of 3D explorations —
           studies in form, material, light and motion. New work lands here
           as it's made.</p>` },
-        { type: "media", src: "images/3d/landscape_car/car_land_2.png" },
+        { type: "media", src: "images/3d/landscape_car/car_land_2-web.jpg" },
         { type: "media", side: "left", edge: true,
-          src: "images/3d/landscape_car/car_land_3.png" },
+          src: "images/3d/landscape_car/car_land_3-web.jpg" },
         { type: "media", side: "right", edge: true,
-          src: "images/3d/landscape_car/landscape.png" },
+          src: "images/3d/landscape_car/landscape-web.jpg" },
         { type: "media", side: "left", edge: true,
           src: "images/3d/prd/art-directed_studio_composition_of_a_sculptural_object_formed_from_smooth_reflective_aluminium-like_p601enseemwpejf9ubqo_1.png" },
         { type: "media", side: "right", edge: true,
@@ -1264,129 +1389,63 @@ const LAYERS = [
    ENGINE — no need to edit below to add projects
    ================================================================== */
 
-const stage   = document.getElementById("stage");
-const wires   = document.getElementById("wires");
-const detail  = document.getElementById("detail");
+const home    = document.getElementById("home");
 const overlay = document.getElementById("overlay");
 
-const flat = [];          // { node, el, x, y } — filled by layout()
-const edges = [];         // { path, a, b }
-
-let S = 160;              // current node size — computed in layout()
-
-function maxNodeSize() {
-  return parseFloat(getComputedStyle(document.documentElement)
-    .getPropertyValue("--node-size"));
-}
-
-/* thumbnail markup shared by neuron / detail / overlay */
+/* thumbnail markup shared by home / overlay */
 function media(node) {
-  if (node.image) return `<img src="${node.image}" alt="${node.title}">`;
+  if (node.image) return `<img src="${node.image}" alt="${node.title}" loading="lazy">`;
   return `<div class="grad" style="background:${node.gradient}"></div>`;
 }
 
-/* ---------- build DOM once ---------- */
-function build() {
-  LAYERS.forEach((layer, li) => {
-    layer.forEach((node, ni) => {
-      const el = document.createElement("div");
-      el.className = "neuron";
-      el.innerHTML = `<div class="card">
-                        <div class="head"><span class="t">${node.title}</span><span class="n">${node.num}</span></div>
-                        ${node.clientColor ? `<span class="corner" style="color:${node.clientColor}">${node.client}</span>` : ""}
-                        <div class="thumb">${media(node)}</div>
-                      </div>`;
-      // organic float: varied duration + phase per node
-      el.style.animationDuration = (5 + Math.random() * 3).toFixed(2) + "s";
-      el.style.animationDelay = (-Math.random() * 5).toFixed(2) + "s";
-      el.addEventListener("mouseenter", () => showDetail(node, el));
-      el.addEventListener("mouseleave", hideDetail);
-      el.addEventListener("click", () => openProject(node));
-      stage.appendChild(el);
-      flat.push({ node, el, layer: li, index: ni, x: 0, y: 0 });
+/* find a project node by title */
+function nodeByTitle(t) {
+  for (const layer of LAYERS) for (const n of layer) if (n.title === t) return n;
+  return null;
+}
+
+/* ---------- HOME FEED — editorial mosaic of the work ----------
+   Each row reuses the site's own layout primitives so the home page and
+   project pages share one visual language:
+   Each row is a list of [title, startColumn, span] on a shared 3-column grid:
+     span 2 = large image (two thirds), span 1 = small image (one third).
+   Start columns are 1, 2 or 3 — e.g. [title, 2, 1] sits down the middle. */
+const HOME_FEED = [
+  /* [title, startColumn, span, cropRatio?, imageOverride?] on a 16-col grid.
+     span 16 = full width. Rhythm: full / pair / full / pair */
+  [["Conscious Energy", 1, 16, "16 / 9"]],
+  [["Xsolla", 1, 11], ["Lunara", 12, 5]],
+  [["3D", 1, 16, "5 / 2"]],
+  [["Spaces That Listen", 1, 6, "3 / 4"], ["Taste is our scarcest asset", 7, 10, "1.265 / 1"]],
+  [["ON — Not Faster, Better", 1, 16, null, "images/on/1.jpg"]],
+  [["Permeable", 1, 10, "3 / 4"], ["Every Which Way", 11, 6, "3 / 4"]],
+  [["Retainer Theory", 11, 6]],
+];
+
+function tile(node, imgOverride) {
+  const el = document.createElement("div");
+  el.className = "h-tile" + (node.tone === "dark" && !imgOverride ? " dark" : "");
+  el.innerHTML = media(imgOverride ? Object.assign({}, node, { image: imgOverride }) : node) +
+    `<span class="h-title">${node.title}</span>`;
+  el.addEventListener("click", () => openProject(node));
+  return el;
+}
+
+function buildHome() {
+  if (!home) return;
+  home.innerHTML = "";
+  HOME_FEED.forEach(row => {
+    const r = document.createElement("div");
+    r.className = "h-row";
+    row.forEach(([title, start, span, ratio, img]) => {
+      const n = nodeByTitle(title); if (!n) return;
+      const el = tile(n, img);
+      el.style.gridColumn = start + " / span " + span;
+      if (ratio) { el.style.aspectRatio = ratio; el.classList.add("fit"); }
+      r.appendChild(el);
     });
+    if (r.children.length) home.appendChild(r);
   });
-
-  // fully connect adjacent layers
-  let offset = 0;
-  for (let li = 0; li < LAYERS.length - 1; li++) {
-    const aStart = offset;
-    const bStart = offset + LAYERS[li].length;
-    for (let i = 0; i < LAYERS[li].length; i++) {
-      for (let j = 0; j < LAYERS[li + 1].length; j++) {
-        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        wires.appendChild(path);
-        edges.push({ path, a: aStart + i, b: bStart + j });
-      }
-    }
-    offset += LAYERS[li].length;
-  }
-}
-
-/* ---------- layout: positions adapt to any node/layer count ---------- */
-function layout() {
-  const W = stage.clientWidth;
-  const H = stage.clientHeight;
-  if (!W || !H) return;   // stage hidden (mobile view) — sizes are meaningless
-  const mx = Math.max(40, W * 0.075);   // horizontal margin
-  const my = Math.max(30, H * 0.08);    // vertical margin
-  const cols = LAYERS.length;
-  const gap = 28;                       // minimum breathing room between cards
-
-  // shrink cards if the densest layer would otherwise touch
-  const maxCount = Math.max(...LAYERS.map(l => l.length));
-  S = Math.min(maxNodeSize(),
-    (H - 2 * my - (maxCount - 1) * gap) / maxCount);
-
-  flat.forEach(item => {
-    item.el.style.width  = S + "px";
-    item.el.style.height = S + "px";
-    const colX = cols === 1
-      ? W / 2 - S / 2
-      : mx + (item.layer * (W - 2 * mx - S)) / (cols - 1);
-    const count = LAYERS[item.layer].length;
-    const availH = H - 2 * my - S;
-    const rowY = count === 1
-      ? my + availH / 2
-      : my + (item.index * availH) / (count - 1);
-
-    item.x = colX;
-    item.y = rowY;
-    item.el.style.left = colX + "px";
-    item.el.style.top  = rowY + "px";
-  });
-
-  wires.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  document.getElementById("wireGrad").setAttribute("x2", W);
-  drawEdges();
-}
-
-/* ---------- smooth horizontal bezier connections ---------- */
-function drawEdges() {
-  edges.forEach(e => {
-    const a = flat[e.a], b = flat[e.b];
-    const x1 = a.x + S, y1 = a.y + S / 2;
-    const x2 = b.x,     y2 = b.y + S / 2;
-    const c  = (x2 - x1) * 0.55;
-    e.path.setAttribute("d",
-      `M ${x1} ${y1} C ${x1 + c} ${y1}, ${x2 - c} ${y2}, ${x2} ${y2}`);
-  });
-}
-
-/* ---------- hover detail card ---------- */
-function showDetail(node, el) {
-  detail.querySelector(".t").textContent = node.title;
-  detail.querySelector(".n").textContent = node.num;
-  detail.querySelector(".img").innerHTML = media(node);
-  detail.querySelector(".desc").textContent = node.description;
-  detail.classList.add("show");
-  // light up this node's connections
-  const idx = flat.findIndex(f => f.el === el);
-  edges.forEach(e => e.path.classList.toggle("lit", e.a === idx || e.b === idx));
-}
-function hideDetail() {
-  detail.classList.remove("show");
-  edges.forEach(e => e.path.classList.remove("lit"));
 }
 
 /* ---------- expanded project page ----------
@@ -1402,11 +1461,11 @@ function hideDetail() {
    Omit `src`/use null in srcs to show the project gradient instead. */
 /* only these clips contain an audio track — everything else stays buttonless */
 const HAS_SOUND = new Set([
-  "images/on/D-AD-FINAL-FILM.mp4",
-  "images/lunara/Comp-1_2.mp4",
-  "images/spaces/CI_003_SDxNK_4x5_v11.mp4",
+  "images/on/D-AD-FINAL-FILM-web.mp4",
+  "images/lunara/Comp-1_2-web.mp4",
+  "images/spaces/CI_003_SDxNK_4x5_v11-web.mp4",
   "images/taste/250915_NK_386_CI006_fractals_v06 (2).mp4",
-  "images/degree_show/Degree-Show-Announcement-Video-16x9.mp4",
+  "images/degree_show/Degree-Show-Announcement-Video-16x9-web.mp4",
 ]);
 
 function mediaBlock(src, gradient, sound) {
@@ -1462,6 +1521,12 @@ function renderPage(node) {
       html += `<div class="section-text${s.note ? " note" : ""}">` +
         (s.heading ? `<span class="sec-head">${s.heading}</span>` : "") +
         `${s.html}</div>`;
+    else if (s.type === "media" && s.caption) {
+      /* media with a small caption beside it (caption left, media right) */
+      html += `<div class="cap-media"><p class="m-caption">${s.caption}</p>` +
+        mediaBlock(s.src, s.gradient || node.gradient, sound) + `</div>`;
+      firstMedia = false;
+    }
     else if (s.type === "media") {
       const block = mediaBlock(s.src, s.gradient || node.gradient, sound);
       if (firstMedia) {
@@ -1480,7 +1545,7 @@ function renderPage(node) {
       firstMedia = false;
     }
     else if (s.type === "duo") {
-      html += `<div class="media-duo${s.flip ? " flip" : ""}">` +
+      html += `<div class="media-duo${s.flip ? " flip" : ""}${s.inset ? " inset" : ""}">` +
         s.srcs.slice(0, 2).map(src => mediaBlock(src, node.gradient, sound)).join("") +
         `</div>`;
       firstMedia = false;
@@ -1521,7 +1586,6 @@ function showPage(html) {
   overlay.scrollTop = 0;
   document.querySelector("header").classList.remove("hidden");
   lastScrollY = 0;
-  hideDetail();
   /* keep sound buttons pinned to their videos once sizes are known */
   overlay.querySelectorAll("video").forEach(v =>
     v.addEventListener("loadeddata", placeSoundBtns));
@@ -1539,9 +1603,28 @@ overlay.addEventListener("scroll", () => {
   lastScrollY = y;
 });
 
+/* same header behaviour while scrolling the home feed */
+let lastHomeY = 0;
+if (home) home.addEventListener("scroll", () => {
+  if (overlay.classList.contains("show")) return;
+  const y = home.scrollTop;
+  const header = document.querySelector("header");
+  if (y > lastHomeY + 6 && y > 120) header.classList.add("hidden");
+  else if (y < lastHomeY - 6 || y <= 120) header.classList.remove("hidden");
+  lastHomeY = y;
+});
+
+/* "next project" follows the original project order */
+function orderedNodes() {
+  const out = [];
+  LAYERS.forEach(l => l.forEach(n => out.push(n)));
+  return out;
+}
+
 function openProject(node, push = true) {
-  const idx = flat.findIndex(f => f.node === node);
-  const next = flat[(idx + 1) % flat.length].node;
+  const list = orderedNodes();
+  const idx = Math.max(0, list.indexOf(node));
+  const next = list[(idx + 1) % list.length];
   currentSlug = slugOf(node.title);
   showPage(renderPage(node) +
     `<div class="next"><span class="label">Next Project</span>` +
@@ -1585,7 +1668,7 @@ const CODE_NODE = {
       modules were actually doing, for example getting averages of word
       lengths or word count in each texts or manually adding tokens to a
       dictionary instead of pandas doing this automatically.</p>` },
-    { type: "media", align: "center", src: "images/code/text_statistics.mp4" },
+    { type: "media", align: "center", src: "images/code/text_statistics-web.mp4" },
     { type: "text", heading: "Project 2 (Data Cleaning)",
       html: `<p>We then moved on to using pandas to organize and calculate
       kpi values for a coffee shop from a large data set from kaggle,
@@ -1669,114 +1752,15 @@ function route(push) {
   if (s === currentSlug) return;
   if (s === "about") { openAbout(push); return; }
   if (s === "code")  { openCode(push);  return; }
-  const f = flat.find(f => slugOf(f.node.title) === s);
-  if (f) openProject(f.node, push);
+  const n = orderedNodes().find(n => slugOf(n.title) === s);
+  if (n) openProject(n, push);
 }
 window.addEventListener("hashchange", () => route(false));
 
-/* ---------- adaptive card colour ----------
-   Samples each image: the card frame takes on a pale complementary tint
-   of the image's average colour, and the title flips to white when the
-   area behind it is dark. Fails silently (keeps defaults) if the image
-   host blocks cross-origin reads. Override per node with tone:"dark". */
-function adaptToImages() {
-  flat.forEach(item => {
-    const n = item.node;
-    if (n.tone === "dark") { item.el.classList.add("dark-img"); }
-    if (!n.image) return;
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      try {
-        const c = document.createElement("canvas");
-        c.width = c.height = 32;
-        const ctx = c.getContext("2d");
-        ctx.drawImage(img, 0, 0, 32, 32);
-        // average colour of whole image → pale tint for the card frame
-        const all = ctx.getImageData(0, 0, 32, 32).data;
-        let r = 0, g = 0, b = 0;
-        for (let i = 0; i < all.length; i += 4) { r += all[i]; g += all[i+1]; b += all[i+2]; }
-        const px = all.length / 4;
-        r /= px; g /= px; b /= px;
-        const mix = (v) => Math.round(v * 0.14 + 255 * 0.86);   // 86% white
-        item.el.querySelector(".card").style.background =
-          `rgb(${mix(r)}, ${mix(g)}, ${mix(b)})`;
-        // luminance of the top strip (behind the title) → text colour
-        const top = ctx.getImageData(0, 0, 32, 8).data;
-        let lum = 0;
-        for (let i = 0; i < top.length; i += 4)
-          lum += 0.2126 * top[i] + 0.7152 * top[i+1] + 0.0722 * top[i+2];
-        lum /= (top.length / 4) * 255;
-        if (!n.tone)               /* explicit tone always wins over sampling */
-          item.el.classList.toggle("dark-img", lum < 0.55);
-      } catch (e) { /* cross-origin — keep defaults */ }
-    };
-    img.src = n.image;
-  });
-}
-
-/* ---------- title pills hug their wrapped text ----------
-   an inline-block that wraps expands to full width; this measures the
-   widest rendered line and shrinks the pill to fit it */
-function fitTitles() {
-  document.querySelectorAll(".neuron .head .t").forEach(t => {
-    t.style.width = "";
-    const range = document.createRange();
-    range.selectNodeContents(t);
-    const rects = Array.from(range.getClientRects());
-    if (rects.length > 1) {
-      const w = Math.max(...rects.map(r => r.width));
-      t.style.width = Math.ceil(w) + 22 + "px";   /* + padding & border */
-    }
-  });
-}
-
 /* ---------- go ---------- */
-build();
-
-/* ---------- mobile home: stacked tendril-style project index ---------- */
-const MOBILE_ORDER = [
-  "Xsolla",
-  "3D",
-  "Taste is our scarcest asset",
-  "Lunara",
-  "Spaces That Listen",
-  "ON — Not Faster, Better",
-  "Every Which Way",
-  "Permeable",
-  "Retainer Theory",
-];
-(function buildMobileHome() {
-  const host = document.getElementById("mobile-home");
-  if (!host) return;
-  LAYERS.flat().slice()
-    .sort((a, b) => MOBILE_ORDER.indexOf(a.title) - MOBILE_ORDER.indexOf(b.title))
-    .forEach(node => {
-      const t = document.createElement("div");
-      t.className = "m-tile";
-      t.innerHTML = `<div class="m-media">${media(node)}</div>` +
-        `<div class="m-cap"><span class="m-t">${node.title}</span>` +
-        `<span class="m-c">${node.client || node.year || ""}</span></div>`;
-      t.addEventListener("click", () => openProject(node));
-      host.appendChild(t);
-    });
-})();
-layout();
-adaptToImages();
-if (document.fonts && document.fonts.ready)
-  document.fonts.ready.then(fitTitles);
-else fitTitles();
+buildHome();
 route(false);                       // open deep link if present
-window.addEventListener("resize", () => { layout(); fitTitles(); placeSoundBtns(); });
-
-/* re-layout cleanly when crossing the mobile/desktop breakpoint */
-const mobileMQ = window.matchMedia("(max-width: 820px)");
-(mobileMQ.addEventListener
-  ? mobileMQ.addEventListener.bind(mobileMQ, "change")
-  : mobileMQ.addListener.bind(mobileMQ))(() => {
-  hideDetail();
-  requestAnimationFrame(() => { layout(); fitTitles(); placeSoundBtns(); });
-});
+window.addEventListener("resize", placeSoundBtns);
 </script>
 </body>
 </html>
