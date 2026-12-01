@@ -546,6 +546,12 @@
     object-fit: cover;
   }
   #overlay .media-grid .media { margin: 0; }
+  /* natural: gallery tiles keep their own shape instead of square crops */
+  #overlay .media-grid.natural .media img,
+  #overlay .media-grid.natural .media video {
+    aspect-ratio: auto; height: auto; object-fit: fill;
+    border-radius: var(--r, 0);   /* optional corner clip (radius: on the grid) */
+  }
   #overlay .media-grid .media .grad { height: 340px; }
   /* staggered pair (random.studio-style) —
      first image large at top-left, second smaller and lower right */
@@ -1222,6 +1228,11 @@ const LAYERS = [
           almost like musical chairs, constantly returning to this circle, a
           representation of the sun, forever rotating.</p>` },
         { type: "media", side: "right", src: "images/concious space/dot-motion-loop.mp4" },
+        { type: "grid", cols: 3, natural: true, radius: "8% / 5.1%", srcs: [
+          "images/concious space/dot-screen-1.mp4",
+          "images/concious space/dot-screen-2.mp4",
+          "images/concious space/dot-screen-3.mp4",
+        ] },
       ] },
     { title: "3D", num: "09", year: "Ongoing",
       image: "images/3d/landscape_car/car_land_2-web.jpg",
@@ -1551,7 +1562,7 @@ function renderPage(node) {
       firstMedia = false;
     }
     else if (s.type === "grid") {
-      html += `<div class="media-grid${s.cols ? " cols-" + s.cols : ""}">` +
+      html += `<div class="media-grid${s.cols ? " cols-" + s.cols : ""}${s.natural ? " natural" : ""}"${s.radius ? ` style="--r:${s.radius}"` : ""}>` +
         s.srcs.map(src => mediaBlock(src, node.gradient, sound)).join("") + `</div>`;
       firstMedia = false;
     }
