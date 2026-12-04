@@ -554,7 +554,7 @@
   }
   /* narrow: gallery sits centred at ~72% width for breathing room */
   @media (min-width: 821px) {
-    #overlay .media-grid.narrow { max-width: 84%; margin-left: auto; margin-right: auto; gap: clamp(28px, 4vw, 64px); }
+    #overlay .media-grid.narrow { grid-template-columns: repeat(3, 27%); justify-content: space-between; }
   }
   #overlay .media-grid .media .grad { height: 340px; }
   /* staggered pair (random.studio-style) —
