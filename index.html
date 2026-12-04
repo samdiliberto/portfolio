@@ -552,6 +552,10 @@
     aspect-ratio: auto; height: auto; object-fit: fill;
     border-radius: var(--r, 0);   /* optional corner clip (radius: on the grid) */
   }
+  /* narrow: gallery sits centred at ~72% width for breathing room */
+  @media (min-width: 821px) {
+    #overlay .media-grid.narrow { max-width: 72%; margin-left: auto; margin-right: auto; }
+  }
   #overlay .media-grid .media .grad { height: 340px; }
   /* staggered pair (random.studio-style) —
      first image large at top-left, second smaller and lower right */
@@ -1223,7 +1227,7 @@ const LAYERS = [
         { type: "media", side: "left", src: "images/concious space/chicago-web.mp4" },
         { type: "media", side: "right", src: "images/concious space/sun-room-instruments-web.mp4" },
         { type: "media", align: "center", src: "images/concious space/sun-module-split.mp4" },
-        { type: "grid", cols: 3, natural: true, radius: "8% / 5.1%", srcs: [
+        { type: "grid", cols: 3, natural: true, narrow: true, radius: "8% / 5.1%", srcs: [
           "images/concious space/sun-card-1.mp4",
           "images/concious space/sun-card-2.mp4",
           "images/concious space/sun-card-3.mp4",
@@ -1562,7 +1566,7 @@ function renderPage(node) {
       firstMedia = false;
     }
     else if (s.type === "grid") {
-      html += `<div class="media-grid${s.cols ? " cols-" + s.cols : ""}${s.natural ? " natural" : ""}"${s.radius ? ` style="--r:${s.radius}"` : ""}>` +
+      html += `<div class="media-grid${s.cols ? " cols-" + s.cols : ""}${s.natural ? " natural" : ""}${s.narrow ? " narrow" : ""}"${s.radius ? ` style="--r:${s.radius}"` : ""}>` +
         s.srcs.map(src => mediaBlock(src, node.gradient, sound)).join("") + `</div>`;
       firstMedia = false;
     }
